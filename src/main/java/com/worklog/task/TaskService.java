@@ -66,9 +66,9 @@ public class TaskService {
 			Long systemId, Long tagId, LocalDate dueDateFrom, LocalDate dueDateTo, String keyword,
 			boolean archived, Pageable pageable) {
 		Specification<Task> spec = TaskSpecification.search(memberId, status, priority, projectId, systemId, tagId,
-				dueDateFrom, dueDateTo, keyword, archived);
+				dueDateFrom, dueDateTo, keyword, archived);										// 1. 찾을 조건 만들기
 
-		Page<Task> tasks = taskRepository.findAll(spec, pageable);
+		Page<Task> tasks = taskRepository.findAll(spec, pageable);								// 2. 그 조건으로 DB에서 찾기
 
 		// 이번 페이지에 나온 업무들의 태그·시스템을 한 번에 모아서 가져온 다음(각 1번씩만 조회),
 		// 업무 번호로 묶어(groupingBy) 메모리에서 매칭한다 — 업무마다 따로 조회하지 않아도 됨(N+1 개선).
