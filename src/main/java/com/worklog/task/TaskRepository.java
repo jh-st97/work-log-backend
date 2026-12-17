@@ -1,5 +1,6 @@
 package com.worklog.task;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,5 +15,9 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
 
 	// 프로젝트를 영구 삭제하기 전에, 보관한 업무까지 포함해서 업무가 하나라도 남아 있는지 확인
 	boolean existsByProjectId(Long projectId);
+
+	// 기간 안에 완료한 업무 수 (start 이상, end 미만). 보관한 업무도 센다
+	long countByMemberIdAndCompletedAtGreaterThanEqualAndCompletedAtLessThan(Long memberId, LocalDateTime start,
+			LocalDateTime end);
 
 }
