@@ -86,8 +86,32 @@ class TaskServiceTest {
 
 		TaskResponse updated = taskService.getTask(created.id(), owner.getId());
 		assertThat(updated.title()).isEqualTo("바뀐 제목");
+		assertThat(updated.priority()).isEqualTo(TaskPriority.HIGH);
 		assertThat(updated.tags()).hasSize(1);
 		assertThat(updated.systems()).hasSize(1);
+	}
+
+	@Test
+	@DisplayName("업무 수정 시 우선순위가 null이면 기존 우선순위를 유지한다")
+	void updateTask_withNullPriority_keepsExistingPriority() {
+		TaskResponse created = createTask("원래 제목", TaskPriority.HIGH, List.of(), List.of());
+		TaskRequest request = new TaskRequest("바뀐 제목", null, null, null, project.getId(), List.of(), List.of());
+
+		TaskResponse response = taskService.updateTask(created.id(), owner.getId(), request);
+
+		assertThat(response.priority()).isEqualTo(TaskPriority.HIGH);
+		TaskResponse updated = taskService.getTask(created.id(), owner.getId());
+		assertThat(updated.title()).isEqualTo("바뀐 제목");
+		assertThat(updated.priority()).isEqualTo(TaskPriority.HIGH);
+	}
+
+	@Test
+	@DisplayName("업무 생성 시 우선순위가 null이면 MEDIUM을 적용한다")
+	void createTask_withNullPriority_defaultsToMedium() {
+		TaskResponse created = createTask("새 업무", null, List.of(), List.of());
+
+		assertThat(created.priority()).isEqualTo(TaskPriority.MEDIUM);
+		assertThat(taskService.getTask(created.id(), owner.getId()).priority()).isEqualTo(TaskPriority.MEDIUM);
 	}
 
 	@Test

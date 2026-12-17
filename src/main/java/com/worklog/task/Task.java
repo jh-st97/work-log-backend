@@ -114,7 +114,10 @@ public class Task extends BaseEntity {
 		this.project = project;
 		this.title = title;
 		this.description = description;
-		this.priority = priority;
+		// 수정 시 우선순위를 생략하면 기존 값을 유지한다.
+		if (priority != null) {
+			this.priority = priority;
+		}
 		this.dueDate = dueDate;
 	}
 

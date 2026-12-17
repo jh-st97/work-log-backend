@@ -69,6 +69,43 @@ class TaskControllerTest extends ControllerTestSupport {
 	}
 
 	@Test
+	@DisplayName("업무 수정 요청에서 우선순위를 생략하면 기존 값을 유지한다")
+	void updateTask_withoutPriority_keepsExistingPriority() throws Exception {
+		assertUpdateKeepsPriority("");
+	}
+
+	@Test
+	@DisplayName("업무 수정 요청에서 우선순위를 null로 보내면 기존 값을 유지한다")
+	void updateTask_withNullPriority_keepsExistingPriority() throws Exception {
+		assertUpdateKeepsPriority(",\"priority\":null");
+	}
+
+	private void assertUpdateKeepsPriority(String priorityField) throws Exception {
+		String token = signupAndLogin("a@test.com");
+		long projectId = createProject(token, "my project");
+		long taskId = createTask(token, projectId, "original task");
+
+		// 기본값 MEDIUM과 구별할 수 있도록 기존 우선순위를 HIGH로 설정한다.
+		mockMvc.perform(patch("/api/tasks/" + taskId).header("Authorization", bearer(token))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"title\":\"original task\",\"projectId\":" + projectId + ",\"priority\":\"HIGH\"}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.priority").value("HIGH"));
+
+		mockMvc.perform(patch("/api/tasks/" + taskId).header("Authorization", bearer(token))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"title\":\"updated task\",\"projectId\":" + projectId + priorityField + "}"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.title").value("updated task"))
+				.andExpect(jsonPath("$.priority").value("HIGH"));
+
+		mockMvc.perform(get("/api/tasks/" + taskId).header("Authorization", bearer(token)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.title").value("updated task"))
+				.andExpect(jsonPath("$.priority").value("HIGH"));
+	}
+
+	@Test
 	@DisplayName("없는 업무를 조회하면 404 TASK_NOT_FOUND")
 	void getTask_whenNotExists_returnsNotFound() throws Exception {
 		String token = signupAndLogin("a@test.com");

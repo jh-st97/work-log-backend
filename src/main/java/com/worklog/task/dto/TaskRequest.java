@@ -17,7 +17,7 @@ public record TaskRequest(
 
 		String description,
 
-		// null이면 엔티티 생성자에서 MEDIUM으로 채워진다
+		// null이면 생성 시 MEDIUM을 적용하고, 수정 시 기존 우선순위를 유지한다.
 		TaskPriority priority,
 
 		LocalDate dueDate,
